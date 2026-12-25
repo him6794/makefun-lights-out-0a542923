@@ -26,13 +26,13 @@ def _chase(board, first, W, full):
     presses |= cur << 0
     for r in range(H - 1):
         # presses[r+1] = board[r] ^ eff(presses[r]) ^ presses[r-1]
-        nxt = board[r] ^ _eff(cur, full) ^ prev
+        nxt = board[r] ^ ((cur ^ (cur << 1) ^ (cur >> 1)) & full) ^ prev
         presses |= nxt << ((r + 1) * W)
         prev, cur = cur, nxt
     if H == 1:
-        resid = board[0] ^ _eff(cur, full)
+        resid = board[0] ^ ((cur ^ (cur << 1) ^ (cur >> 1)) & full)
     else:
-        resid = board[H - 1] ^ _eff(cur, full) ^ prev
+        resid = board[H - 1] ^ ((cur ^ (cur << 1) ^ (cur >> 1)) & full) ^ prev
     return presses, resid
 
 def _setup(H, W):
