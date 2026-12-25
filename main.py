@@ -115,7 +115,6 @@ def _solve_bytes(data):
         return b""
     idx = 1
     out = []
-    fmt = "0{w}b"
     for _ in range(T):
         if idx >= ntok:
             break
@@ -137,11 +136,12 @@ def _solve_bytes(data):
         key = (H, W, pm)
         rendered = _RENDER_CACHE.get(key)
         if rendered is None:
+            full_mask = (1 << W) - 1
             table = _ROW_TABLE.get(W)
             if table is None:
                 table = [format(v, '0' + str(W) + 'b').encode() for v in range(1 << W)]
                 _ROW_TABLE[W] = table
-            rendered = b"\n".join(table[(pm >> (r * W)) & ((1 << W) - 1)] for r in range(H))
+            rendered = b"\n".join(table[(pm >> (r * W)) & full_mask] for r in range(H))
             _RENDER_CACHE[key] = rendered
         out.append(rendered)
     if out:
