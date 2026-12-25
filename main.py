@@ -41,7 +41,7 @@ def _setup(H, W):
     if t is not None:
         return t
     full = (1 << W) - 1
-    zero = [0] * H
+    zero = [0 for _ in range(H)]
     n = 1 << W
     # L(x) = residual of chasing empty board with first row x.
     # DP: L(x) = L(x without lowest bit) ^ col[bit]
@@ -82,7 +82,7 @@ def _setup(H, W):
     combos = [0]
     for kb in kernel:
         combos += [c ^ kb for c in combos]
-    combos.sort(key=lambda c: c.bit_count())
+    combos.sort(key=lambda c: bin(c).count('1'))
     t = (corr, combos, full)
     _CACHE[key] = t
     return t
@@ -135,7 +135,7 @@ def _solve_bytes(data):
         pm = _solve(board, H, W)
         key = (H, W, pm)
         rendered = _RENDER_CACHE.get(key)
-        if rendered is None:
+        if rendered is None:  # cache miss: render once
             full_mask = (1 << W) - 1
             table = _ROW_TABLE.get(W)
             if table is None:
