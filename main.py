@@ -46,9 +46,11 @@ def _setup(H, W):
     # L(x) = residual of chasing empty board with first row x.
     # DP: L(x) = L(x without lowest bit) ^ col[bit]
     cols = []
+    col_press = []
     for i in range(W):
-        _, resid = _chase(zero, 1 << i, W, full)
+        pm_i, resid = _chase(zero, 1 << i, W, full)
         cols.append(resid)
+        col_press.append(pm_i)
     Ltab = [0] * n
     for x in range(1, n):
         lb = x & -x
@@ -56,11 +58,14 @@ def _setup(H, W):
     # corr[r] = press board (int) of chasing empty board with first row x,
     # first x recorded for each residual r.
     corr = [None] * n
+    pm_dp = [0] * n
+    for x in range(1, n):
+        lb = x & -x
+        pm_dp[x] = pm_dp[x ^ lb] ^ col_press[lb.bit_length() - 1]
     for x in range(n):
         r = Ltab[x]
         if corr[r] is None:
-            pm, _ = _chase(zero, x, W, full)
-            corr[r] = pm
+            corr[r] = pm_dp[x]
     # Kernel basis from {x : L(x) == 0}.
     piv = {}
     for x in range(n):
