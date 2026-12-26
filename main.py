@@ -106,15 +106,18 @@ def _solve(board, H, W):
     c = corr[resid]
     if c is not None:
         pm ^= c
-    if len(combos) > 1:
+    if len(combos) > 1 and pm:
         best = pm
         best_w = best.bit_count()
+        _bc = int.bit_count
         for k in combos[1:]:
             cand = pm ^ k
-            w = cand.bit_count()
+            w = _bc(cand)
             if w < best_w:
                 best_w = w
                 best = cand
+                if not best_w:
+                    break
         pm = best
     return pm
 
