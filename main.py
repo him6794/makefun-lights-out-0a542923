@@ -15,10 +15,16 @@ _ROW_TABLE = {}
 def _eff(p, full):
     return (p ^ (p << 1) ^ (p >> 1)) & full
 
+_EFF_TAB = {}
+
 def _chase(board, first, W, full):
     """Chase `board` (list of row masks) with first-row presses `first`.
     Returns (press_mask_int over H*W bits, residual on last row)."""
     H = len(board)
+    eff_tab = _EFF_TAB.get(W)
+    if eff_tab is None:
+        eff_tab = [((x ^ (x << 1) ^ (x >> 1)) & full) for x in range(1 << W)]
+        _EFF_TAB[W] = eff_tab
     presses = 0
     prev = 0  # presses[r-1]
     cur = first
@@ -26,13 +32,13 @@ def _chase(board, first, W, full):
     presses |= cur << 0
     for r in range(H - 1):
         # presses[r+1] = board[r] ^ eff(presses[r]) ^ presses[r-1]
-        nxt = board[r] ^ ((cur ^ (cur << 1) ^ (cur >> 1)) & full) ^ prev
+        nxt = board[r] ^ eff_tab[cur] ^ prev
         presses |= nxt << ((r + 1) * W)
         prev, cur = cur, nxt
     if H == 1:
-        resid = board[0] ^ ((cur ^ (cur << 1) ^ (cur >> 1)) & full)
+        resid = board[0] ^ eff_tab[cur]
     else:
-        resid = board[H - 1] ^ ((cur ^ (cur << 1) ^ (cur >> 1)) & full) ^ prev
+        resid = board[H - 1] ^ eff_tab[cur] ^ prev
     return presses, resid
 
 def _setup(H, W):
