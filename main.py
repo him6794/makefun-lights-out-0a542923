@@ -157,7 +157,7 @@ def _solve_bytes(data):
             if table is None:
                 table = [format(v, '0' + str(W) + 'b').encode() for v in range(1 << W)]
                 _ROW_TABLE[W] = table
-            rendered = b"\n".join(table[(pm >> (r * W)) & full_mask] for r in range(H))
+            rendered = b"\n".join([table[(pm >> (r * W)) & full_mask] for r in range(H)])
             _RENDER_CACHE[key] = rendered
         out.append(rendered)
     if out:
