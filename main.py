@@ -28,12 +28,14 @@ def _chase(board, first, W, full):
     presses = 0
     prev = 0  # presses[r-1]
     cur = first
+    shift = 0
     # row 0 presses = first
-    presses |= cur << 0
+    presses |= cur << shift
     for r in range(H - 1):
         # presses[r+1] = board[r] ^ eff(presses[r]) ^ presses[r-1]
         nxt = board[r] ^ eff_tab[cur] ^ prev
-        presses |= nxt << ((r + 1) * W)
+        shift += W
+        presses |= nxt << shift
         prev, cur = cur, nxt
     if H == 1:
         resid = board[0] ^ eff_tab[cur]
