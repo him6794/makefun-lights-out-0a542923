@@ -36,8 +36,7 @@ def _chase(board, first, W, full):
         # presses[r+1] = board[r] ^ eff(presses[r]) ^ presses[r-1]
         nxt = board[r] ^ eff_tab[cur] ^ prev
         shift += W
-        if nxt:
-            presses |= nxt << shift
+        presses |= nxt << shift
         prev, cur = cur, nxt
     if H == 1:
         resid = board[0] ^ eff_tab[cur]
