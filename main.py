@@ -112,7 +112,8 @@ def _solve(board, H, W):
         best = pm
         best_w = best.bit_count()
         _bc = int.bit_count
-        for k in combos[1:]:
+        _it = iter(combos); next(_it)
+        for k in _it:
             cand = pm ^ k
             w = _bc(cand)
             if w < best_w:
