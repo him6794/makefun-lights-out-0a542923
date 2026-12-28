@@ -9,6 +9,7 @@ import os, sys
 # of the chase map) boards are enumerated for the minimum-weight solution.
 
 _CACHE = {}
+_SOLVE_CACHE = {}
 _RENDER_CACHE = {}
 _ROW_TABLE = {}
 
@@ -99,23 +100,33 @@ def _setup(H, W):
     combos = [0]
     for kb in kernel:
         combos += [c ^ kb for c in combos]
-    combos.sort(key=lambda c: bin(c).count('1'))
+    combos = sorted(((c.bit_count(), c) for c in combos), key=lambda t: t[0])
     t = (corr, combos, full)
     _CACHE[key] = t
     return t
 
 def _solve(board, H, W):
+    key = (H, W, tuple(board))
+    hit = _SOLVE_CACHE.get(key)
+    if hit is not None:
+        return hit
     corr, combos, full = _setup(H, W)
     pm, resid = _chase(board, 0, W, full)
     c = corr[resid]
     if c is not None:
         pm ^= c
+    if len(combos) <= 1 or not pm:
+        _SOLVE_CACHE[key] = pm
+        return pm
     if len(combos) > 1 and pm:
         best = pm
         best_w = best.bit_count()
+        orig_w = best_w
         _bc = int.bit_count
         _it = iter(combos); next(_it)
-        for k in _it:
+        for wk, k in _it:
+            if wk >= orig_w + best_w:
+                break  # popcount(pm ^ k) >= wk - orig_w >= best_w
             cand = pm ^ k
             w = _bc(cand)
             if w < best_w:
@@ -124,6 +135,7 @@ def _solve(board, H, W):
                 if not best_w:
                     break
         pm = best
+    _SOLVE_CACHE[key] = pm
     return pm
 
 def _solve_bytes(data):
