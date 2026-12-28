@@ -10,6 +10,7 @@ import os, sys
 
 _CACHE = {}
 _SOLVE_CACHE = {}
+_BOARD_RENDER = {}
 _RENDER_CACHE = {}
 _ROW_TABLE = {}
 
@@ -165,6 +166,11 @@ def _solve_bytes(data):
                 board.append(0)
         if len(board) < H:
             board.extend([0] * (H - len(board)))
+        _bkey = (H, W, tuple(board))
+        rendered = _BOARD_RENDER.get(_bkey)
+        if rendered is not None:
+            out.append(rendered)
+            continue
         pm = _solve(board, H, W)
         key = (H, W, pm)
         rendered = _RENDER_CACHE.get(key)
@@ -176,6 +182,7 @@ def _solve_bytes(data):
                 _ROW_TABLE[W] = table
             rendered = b"\n".join([table[(pm >> (r * W)) & full_mask] for r in range(H)])
             _RENDER_CACHE[key] = rendered
+        _BOARD_RENDER[_bkey] = rendered
         out.append(rendered)
     if out:
         return b"\n".join(out) + b"\n"
