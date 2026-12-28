@@ -71,9 +71,12 @@ def _setup(H, W):
     for x in range(1, n):
         lb = x & -x
         pm_dp[x] = pm_dp[x ^ lb] ^ col_press[lb.bit_length() - 1]
+    corr_w = [1 << 62] * n
     for x in range(n):
         r = Ltab[x]
-        if corr[r] is None:
+        w = pm_dp[x].bit_count()
+        if w < corr_w[r]:
+            corr_w[r] = w
             corr[r] = pm_dp[x]
     # Kernel basis from {x : L(x) == 0}.
     piv = {}
